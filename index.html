@@ -14,7 +14,7 @@
             --btn-text: #ffffff;
             --btn-border: #ffffff;
             --btn-hover: #2c2c35;
-            --mconst TEAMenu-bg: #16161c;
+            --menu-bg: #16161c;
             --podium-bg: #1a2e22;
             --podium-text: #7ee09b;
             --card-coral: #ff5e3a;
@@ -936,8 +936,10 @@
         // =========================================================================
         // GOOGLE SHEETS PUBLISHED CSV PLACEHOLDERS (PASTE YOUR CSV URLS BELOW)
         // =========================================================================
-const TEAMS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTY9uXNQZLu_ThMxAOALAqYSs3Diq7_Nv5JjYxjUTjXVEvWfeLCOyyzl3wJMLyizpTbqtwDlniyBM6R/pub?gid=0&single=true&output=csv";
-const MATCHES_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTY9uXNQZLu_ThMxAOALAqYSs3Diq7_Nv5JjYxjUTjXVEvWfeLCOyyzl3wJMLyizpTbqtwDlniyBM6R/pub?gid=1&single=true&output=csv";
+        const TEAMS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTY9uXNQZLu_ThMxAOALAqYSs3Diq7_Nv5JjYxjUTjXVEvWfeLCOyyzl3wJMLyizpTbqtwDlniyBM6R/pub?gid=0&single=true&output=csv
+";
+        const MATCHES_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTY9uXNQZLu_ThMxAOALAqYSs3Diq7_Nv5JjYxjUTjXVEvWfeLCOyyzl3wJMLyizpTbqtwDlniyBM6R/pub?gid=1&single=true&output=csv
+";
         // =========================================================================
 
         const SECTION_PINS = {
@@ -1007,11 +1009,10 @@ const MATCHES_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTY9uXN
         let chartInstance = null;
         let compareChartInstance = null;
         let loadingTimer = null;
-
         function parseCSV(text) {
             const lines = text.trim().split(/\r?\n/);
             if (lines.length < 2) return [];
-            const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, ''));
+            const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, '').toLowerCase());
             return lines.slice(1).map(line => {
                 const values = [];
                 let cur = '', inQuotes = false;
@@ -1023,7 +1024,7 @@ const MATCHES_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTY9uXN
                 }
                 values.push(cur.trim());
                 const obj = {};
-                headers.forEach((h, idx) => { obj[h] = (values[idx] || '').replace(/^"|"$/g, ''); });
+                headers.forEach((h, idx) => { obj[h] = (values[idx] || '').replace(/^"|"$/g, '').trim(); });
                 return obj;
             });
         }
@@ -1084,6 +1085,7 @@ const MATCHES_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTY9uXN
                 renderLeaderboard();
             }
         }
+
         welcomeDotsBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             welcomeMenu.classList.toggle('show');
@@ -1110,7 +1112,6 @@ const MATCHES_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTY9uXN
         function closeModal(id) {
             document.getElementById(id).style.display = 'none';
         }
-
         function initTournamentData() {
             let matchLabels = [];
             for (let m = 1; m <= 12; m++) { matchLabels.push(`M${m}`); }
@@ -1234,6 +1235,7 @@ const MATCHES_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTY9uXN
         function closeCompareGlass() {
             if (compareGlassPopup) compareGlassPopup.style.display = 'none';
         }
+
         function renderCompareChart(p1, p2) {
             const canvas = document.getElementById('compareChartCanvas');
             if (!canvas) return;
@@ -1315,7 +1317,6 @@ const MATCHES_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTY9uXN
                 renderLeaderboard();
             });
         }
-
         function backToWelcome() {
             if (loadingTimer) clearTimeout(loadingTimer);
             loadingScreen.style.display = 'none';
@@ -1423,6 +1424,7 @@ const MATCHES_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTY9uXN
                 }
             });
         });
+
         function showPerformanceGraph(entityId, type) {
             rankListContainer.style.display = 'none';
             historyTabs.style.display = 'none';
